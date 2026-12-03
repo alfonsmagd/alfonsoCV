@@ -1160,5 +1160,7 @@ footer {
 
 .current-role-logos { display:flex; align-items:center; gap:22px; margin-top:24px; }
 .current-role-logos .snowdrop-logo { flex:0 0 96px; width:96px; margin-top:0; }
-.rayman-retold-image { display:block; width:min(100%,360px); height:auto; border:1px solid var(--line); border-radius:4px; }
-@media(max-width:700px) { .current-role-logos { gap:16px; } .current-role-logos .snowdrop-logo { flex-basis:76px; width:76px; } .rayman-retold-image { width:min(100%,300px); } }
+.rayman-retold-image { display:block; width:min(100%,240px); height:auto; border:1px solid var(--line); border-radius:4px; filter:grayscale(1); transition:filter .3s ease; }
+.rayman-retold-image:hover { filter:none; }
+@media(max-width:700px) { .current-role-logos { gap:16px; } .current-role-logos .snowdrop-logo { flex-basis:76px; width:76px; } .rayman-retold-image { width:min(100%,210px); } }
+@media(hover:none) { .rayman-retold-image { filter:none; } }
