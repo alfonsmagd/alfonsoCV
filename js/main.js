@@ -32,11 +32,13 @@ async function initPortrait() {
     const canvas = document.getElementById('webglCanvas');
     const status = document.getElementById('avatar-status');
     const hint = document.getElementById('avatar-hint');
+    const actions = document.getElementById('avatar-actions');
     const gl = canvas.getContext('webgl', { antialias: true, alpha: true });
     const showError = message => {
         status.textContent = message;
         status.hidden = false;
         hint.textContent = 'Alfonso Mateos · 3D portrait';
+        if (actions) actions.hidden = true;
         canvas.removeAttribute('tabindex');
         canvas.style.cursor = 'default';
     };
@@ -75,6 +77,7 @@ async function initPortrait() {
             attribute vec3 a_normal;
             attribute vec2 a_uv;
             uniform vec2 u_rotation;
+            uniform vec2 u_offset;
             uniform mat4 u_projection;
             varying vec3 v_normal;
             varying vec2 v_uv;
@@ -85,7 +88,8 @@ async function initPortrait() {
                 mat3 ry = mat3(cy,0.,-sy, 0.,1.,0., sy,0.,cy);
                 mat3 rotation = rx * ry;
                 vec3 position = rotation * a_position;
-                position.z -= 3.65;
+                position.y += u_offset.x;
+                position.z -= 3.65 + u_offset.y;
                 gl_Position = u_projection * vec4(position, 1.);
                 v_normal = rotation * a_normal;
                 v_uv = a_uv;
@@ -152,6 +156,7 @@ async function initPortrait() {
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.uniform1i(gl.getUniformLocation(program, 'u_texture'), 0);
         const rotationLocation = gl.getUniformLocation(program, 'u_rotation');
+        const offsetLocation = gl.getUniformLocation(program, 'u_offset');
         const projectionLocation = gl.getUniformLocation(program, 'u_projection');
         const lightDirectionLocation = gl.getUniformLocation(program, 'u_lightDirection');
         const lightColorLocation = gl.getUniformLocation(program, 'u_lightColor');
@@ -181,6 +186,13 @@ async function initPortrait() {
             lightStart = now;
         }
         let yaw = 0, pitch = 0;
+        let action = null;
+        actions?.addEventListener('click', event => {
+            const button = event.target.closest('button[data-avatar-action]');
+            if (!button || !ready || reducedMotion.matches || action) return;
+            action = { type: button.dataset.avatarAction, start: performance.now() };
+            requestRender();
+        });
         let pointer = null, previousX = 0, previousY = 0;
         function render(now = performance.now()) {
             frame = 0;
@@ -203,7 +215,32 @@ async function initPortrait() {
                 f / (width / height),0,0,0, 0,f,0,0,
                 0,0,-1.002,-1, 0,0,-.2002,0
             ]));
-            gl.uniform2f(rotationLocation, pitch, yaw);
+            let lift = 0, pullback = 0, turn = 0, tilt = 0;
+            if (action) {
+                const duration = action.type === 'jump' ? 800 : 1000;
+                const progress = Math.max(0, Math.min(1, (now - action.start) / duration));
+                if (progress === 1) {
+                    action = null;
+                } else if (action.type === 'jump') {
+                    // Brief anticipation, a parabolic jump, then a soft landing.
+                    if (progress < .18) {
+                        lift = -.12 * Math.sin(Math.PI * progress / .18);
+                    } else if (progress < .84) {
+                        const flight = (progress - .18) / .66;
+                        lift = .7 * 4 * flight * (1 - flight);
+                    } else {
+                        lift = -.09 * Math.sin(Math.PI * (progress - .84) / .16);
+                    }
+                    tilt = -.14 * Math.sin(2 * Math.PI * progress);
+                    pullback = Math.max(0, lift) * 1.5;
+                } else {
+                    const eased = progress * progress * (3 - 2 * progress);
+                    turn = 2 * Math.PI * eased;
+                    pullback = .35 * Math.sin(Math.PI * progress);
+                }
+            }
+            gl.uniform2f(rotationLocation, pitch + tilt, yaw + turn);
+            gl.uniform2f(offsetLocation, lift, pullback);
             const blend = reducedMotion.matches ? 1 : Math.max(0, Math.min(1, (now - lightStart) / 320));
             const eased = blend * blend * (3 - 2 * blend);
             lightCurrent = lightTarget.map((value, i) => lightFrom[i] + (value - lightFrom[i]) * eased);
@@ -262,11 +299,14 @@ async function initPortrait() {
             if (canvasVisible) requestRender();
         }).observe(canvas);
         reducedMotion.addEventListener('change', () => {
+            action = null;
+            if (actions && ready) actions.hidden = reducedMotion.matches;
             changeLighting(0, 0, true);
             requestRender();
         });
         ready = true;
         status.hidden = true;
+        if (actions) actions.hidden = reducedMotion.matches;
         render();
     } catch (error) {
         ready = false;

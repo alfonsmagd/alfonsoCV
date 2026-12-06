@@ -447,8 +447,32 @@ h2 {
   border-top:1px solid var(--line);
 }
 
-.avatar-viewer figcaption span {
-  padding:0 7px;
+.avatar-actions {
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  padding:0 10px 12px;
+}
+
+.avatar-actions[hidden] {
+  display:none;
+}
+
+.avatar-actions button {
+  min-height:36px;
+  padding:4px 12px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  font-size:11px;
+  cursor:pointer;
+}
+
+.avatar-actions button:hover,
+.avatar-actions button:focus-visible {
+  border-color:var(--accent);
+  color:var(--accent);
 }
 
 .avatar-status {
