@@ -2,7 +2,7 @@
 
 // Keep navigation useful even when the 3D portrait is unavailable.
 const links = [...document.querySelectorAll('.nav-link')];
-const sections = links.map(link => document.querySelector(link.getAttribute('href')));
+const sections = [...document.querySelectorAll('main > section[id]')];
 let navigationFrame = 0;
 function updateNavigation() {
     navigationFrame = 0;
@@ -14,8 +14,9 @@ function updateNavigation() {
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
         current = sections[sections.length - 1];
     }
+    const activeSection = current.dataset.nav || `#${current.id}`;
     for (const link of links) {
-        const active = link.hash === `#${current.id}`;
+        const active = link.hash === activeSection;
         link.classList.toggle('active', active);
         if (active) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
@@ -406,4 +407,20 @@ async function initPortrait() {
         console.error('Portrait:', error);
     }
 }
-initPortrait();
+const portraitViewer = document.getElementById('webgl-test');
+if (portraitViewer && 'IntersectionObserver' in window) {
+    const portraitObserver = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        portraitObserver.disconnect();
+        initPortrait();
+    }, { rootMargin: '350px' });
+    portraitObserver.observe(portraitViewer);
+} else if (portraitViewer) {
+    initPortrait();
+}
+
+const printButton = document.getElementById('print-cv');
+if (printButton) {
+    printButton.hidden = false;
+    printButton.addEventListener('click', () => window.print());
+}

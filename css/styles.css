@@ -1201,3 +1201,540 @@ footer {
 @media print {
   #cursor-particles { display:none; }
 }
+
+/* Portfolio hierarchy: role, evidence, work history and technical profile. */
+.career-hero {
+  min-height:0;
+}
+
+.career-hero .hero-grid {
+  grid-template-columns:minmax(0, 1.65fr) minmax(0, 1fr);
+  gap:clamp(24px, 5vw, 88px);
+  padding:clamp(58px, 8vw, 116px) 0 42px;
+}
+
+.career-hero h1 {
+  font-size:clamp(42px, 5.4vw, 86px);
+  line-height:1.04;
+}
+
+.career-hero .hero-copy .eyebrow {
+  margin-bottom:16px;
+  color:var(--accent);
+}
+
+.career-hero .hero-copy .eyebrow span {
+  padding:0 .45em;
+}
+
+.career-hero .hero-role {
+  margin-top:17px;
+  font-size:clamp(21px, 2.4vw, 34px);
+}
+
+.career-hero .hero-description {
+  max-width:475px;
+  line-height:1.7;
+  margin:12px 0 24px;
+}
+
+.hero-actions,
+.identity-meta {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 24px;
+}
+
+.primary-action,
+.secondary-action,
+.print-cv {
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  min-height:44px;
+  font-size:13px;
+  font-weight:650;
+}
+
+.primary-action {
+  padding:0 15px;
+  color:var(--bg);
+  background:var(--accent);
+  border:1px solid var(--accent);
+}
+
+.primary-action:hover {
+  color:var(--text);
+  background:transparent;
+}
+
+.secondary-action span,
+.ubisoft-copy .eyebrow,
+.flagship-project .eyebrow {
+  color:var(--accent);
+}
+
+.hero-identity .portrait {
+  width:100%;
+  padding:0;
+}
+
+.hero-identity .portrait-image {
+  aspect-ratio:1.2;
+  background:radial-gradient(ellipse at 50% 40%, #233032 0%, var(--bg) 72%);
+}
+
+.identity-meta {
+  justify-content:space-between;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+  font-size:11px;
+  color:var(--muted);
+}
+
+.proof-grid {
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  padding:0;
+  margin:0;
+  list-style:none;
+  border-block:1px solid var(--line);
+}
+
+.proof-grid li + li {
+  border-inline-start:1px solid var(--line);
+}
+
+.proof-grid li:first-child a {
+  padding-inline-start:0;
+}
+
+.proof-grid a {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  height:100%;
+  padding:17px clamp(12px, 2vw, 28px);
+  line-height:1.44;
+}
+
+.proof-grid a:hover {
+  background:var(--panel);
+}
+
+.proof-grid strong {
+  color:var(--accent);
+  font:650 clamp(14px, 1.45vw, 21px)/1.35 'Manrope', Arial, sans-serif;
+}
+
+.proof-grid span {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.career-experience,
+.career-projects,
+.career-history,
+.career-about {
+  padding:clamp(48px, 6vw, 88px) 0;
+}
+
+.career-experience .section-heading,
+.career-projects .section-heading,
+.career-history .section-heading,
+.career-about .section-heading {
+  margin-bottom:clamp(23px, 3vw, 40px);
+}
+
+.ubisoft-feature {
+  display:grid;
+  grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items:center;
+  gap:clamp(22px, 3vw, 48px);
+  padding:clamp(19px, 3vw, 44px);
+  border:1px solid var(--line);
+  border-top-color:var(--accent);
+  background:linear-gradient(130deg, #1a2021, var(--panel) 64%);
+}
+
+.earlier-roles-link {
+  margin-top:14px;
+}
+
+.ubisoft-copy h3,
+.flagship-project h3 {
+  font-size:clamp(25px, 3vw, 38px);
+  margin:6px 0 2px;
+}
+
+.position-meta {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.position-meta span {
+  margin-inline:4px;
+}
+
+.ubisoft-contributions {
+  display:grid;
+  gap:11px;
+  margin:18px 0;
+  padding:0;
+  list-style:none;
+  color:var(--muted);
+  font-size:15px;
+  line-height:1.63;
+}
+
+.ubisoft-contributions strong {
+  color:var(--text);
+  font-weight:650;
+}
+
+.tech-list {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:14px 0 0;
+  padding:0;
+  list-style:none;
+}
+
+.tech-list li {
+  padding:3px 8px;
+  border:1px solid #3b4142;
+  color:#c3cbca;
+  font-size:11px;
+}
+
+.ubisoft-media .rayman-retold-image {
+  width:100%;
+  border:0;
+  border-radius:0;
+  aspect-ratio:16/9;
+  object-fit:cover;
+}
+
+.ubisoft-caption {
+  display:flex;
+  gap:14px;
+  align-items:center;
+  padding:8px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.ubisoft-caption .snowdrop-logo {
+  width:52px;
+  margin:0;
+}
+
+.flagship-project {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items:start;
+  gap:clamp(22px, 4vw, 60px);
+  padding:clamp(18px, 3vw, 36px);
+  border:1px solid var(--line);
+  background:var(--panel);
+}
+
+.flagship-project .ldx12-image {
+  min-height:0;
+  aspect-ratio:16/10;
+}
+
+.flagship-project .download-milestone {
+  width:fit-content;
+}
+
+.career-project-grid {
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  align-items:start;
+  gap:clamp(14px, 2vw, 28px);
+  margin-top:24px;
+}
+
+.project-card {
+  min-width:0;
+  background:var(--panel);
+  border:1px solid var(--line);
+}
+
+.project-card .project-image,
+.project-card .flycast-visual {
+  aspect-ratio:16/9;
+}
+
+.project-card .flycast-visual {
+  min-height:0;
+  padding:12px;
+  flex-direction:row;
+  font-size:18px;
+}
+
+.project-card .flycast-visual img {
+  width:clamp(46px, 7vw, 92px);
+  height:auto;
+}
+
+.project-card .project-copy {
+  padding:clamp(14px, 2vw, 24px);
+}
+
+.project-card .project-copy > .eyebrow {
+  margin-bottom:8px;
+}
+
+.project-card h3 {
+  font-size:clamp(19px, 2.1vw, 26px);
+  margin-bottom:8px;
+}
+
+.project-card .project-copy > p:not(.eyebrow):not(.tags) {
+  font-size:14px;
+  line-height:1.6;
+}
+
+.project-card .tags {
+  margin:14px 0;
+}
+
+.project-card .text-link {
+  gap:10px;
+}
+
+.project-card .flycast-status + p {
+  margin-bottom:12px;
+}
+
+.career-history .experience {
+  grid-template-columns:minmax(120px, 1fr) minmax(0, 4fr);
+}
+
+.career-history .role-location {
+  margin-bottom:5px;
+}
+
+.career-role-details {
+  margin-top:6px;
+  max-width:none;
+}
+
+.career-role-details[open] > summary span,
+.project-technical[open] > summary span {
+  transform:rotate(45deg);
+}
+
+.career-role-details summary {
+  width:max-content;
+  max-width:100%;
+  gap:12px;
+}
+
+.technical-profile {
+  display:grid;
+  gap:12px;
+  margin:20px 0 0;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+}
+
+.technical-profile dt {
+  color:var(--text);
+  font-size:13px;
+  font-weight:650;
+}
+
+.technical-profile dd {
+  margin:2px 0 0;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.66;
+}
+
+.career-about .education-title {
+  margin:0 0 17px;
+  font-size:21px;
+}
+
+.career-contact .contact-email {
+  overflow-wrap:anywhere;
+}
+
+.print-cv {
+  border:0;
+  padding:0;
+  background:none;
+  color:var(--text);
+  font-family:inherit;
+  cursor:pointer;
+}
+
+.print-cv:hover {
+  color:var(--accent);
+}
+
+.print-cv:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+
+.print-cv[hidden] {
+  display:none;
+}
+
+@media (max-width:950px) {
+  .career-project-grid {
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width:700px) {
+  .sidebar {
+    padding-inline:12px;
+  }
+
+  .sidebar .monogram {
+    margin-right:12px;
+  }
+
+  .sidebar nav {
+    gap:6px;
+  }
+
+  .career-hero .hero-grid {
+    grid-template-columns:minmax(0, 1fr);
+    gap:24px;
+    padding:42px 0 24px;
+  }
+
+  .career-hero h1 {
+    font-size:clamp(38px, 9.5vw, 63px);
+  }
+
+  .hero-identity {
+    display:grid;
+    grid-template-columns:72px minmax(0, 1fr);
+    align-items:center;
+    gap:13px;
+  }
+
+  .hero-identity .portrait-image {
+    aspect-ratio:1;
+    border-radius:50%;
+  }
+
+  .identity-meta {
+    justify-content:start;
+    gap:3px 14px;
+    padding:0;
+    border:0;
+  }
+
+  .proof-grid {
+    grid-template-columns:1fr;
+  }
+
+  .proof-grid li + li {
+    border-inline-start:0;
+    border-block-start:1px solid var(--line);
+  }
+
+  .proof-grid a {
+    padding:10px 0;
+  }
+
+  .ubisoft-feature,
+  .flagship-project,
+  .career-project-grid,
+  .career-history .experience {
+    grid-template-columns:minmax(0, 1fr);
+  }
+
+  .career-history .experience {
+    gap:6px;
+  }
+
+  .career-history .experience-date img,
+  .career-history .airbus-logo-frame {
+    display:none;
+  }
+}
+
+@media print {
+  :root {
+    --text:#111;
+    --muted:#333;
+    --accent:#111;
+    --line:#bbb;
+  }
+
+  .hero-identity,
+  .primary-action,
+  .proof-grid,
+  .earlier-roles-link,
+  .ubisoft-media,
+  .career-role-details,
+  .career-history .experience-date img,
+  .career-history .airbus-logo-frame,
+  .career-projects .project-image,
+  .career-projects .flycast-visual,
+  .career-projects .project-technical,
+  .career-projects .tags,
+  .print-cv {
+    display:none;
+  }
+
+  .career-hero .hero-grid {
+    display:block;
+    padding:0 0 12px;
+  }
+
+  .career-hero h1 {
+    font-size:28pt;
+  }
+
+  .career-hero h1 br {
+    display:none;
+  }
+
+  .career-experience,
+  .career-projects,
+  .career-history,
+  .career-about {
+    padding:14px 0;
+  }
+
+  .ubisoft-feature,
+  .flagship-project,
+  .career-project-grid {
+    display:block;
+  }
+
+  .ubisoft-feature,
+  .flagship-project,
+  .project-card {
+    background:none;
+    break-inside:avoid;
+    padding:8px;
+    margin-bottom:8px;
+  }
+
+  .career-project-grid {
+    margin-top:8px;
+  }
+
+  .career-history .experience {
+    break-inside:avoid;
+    padding:8px 0;
+  }
+
+  .tech-list li,
+  .download-milestone strong {
+    color:#111;
+  }
+}
