@@ -1380,7 +1380,7 @@ footer {
 .ubisoft-contributions {
   display:grid;
   gap:11px;
-  margin:18px 0;
+  margin:13px 0 18px;
   padding:0;
   list-style:none;
   color:var(--muted);
@@ -1409,26 +1409,59 @@ footer {
   font-size:11px;
 }
 
-.ubisoft-media .rayman-retold-image {
-  width:100%;
-  border:0;
-  border-radius:0;
+.engine-scope {
+  color:var(--text);
+  font-size:15px;
+  line-height:1.6;
+  margin:14px 0 0;
+}
+
+.snowdrop-feature {
+  display:grid;
+  justify-items:center;
+  padding:12px 16px 21px;
+  border:1px solid var(--line);
+  background:radial-gradient(ellipse at 50% 45%, #203235 0%, #111415 73%);
+}
+
+.snowdrop-feature .snowdrop-logo {
+  width:min(66%, 220px);
+  margin:0;
+  filter:none;
+  opacity:1;
+}
+
+.snowdrop-feature figcaption {
+  font:650 clamp(20px, 2.4vw, 29px)/1.2 'Manrope', Arial, sans-serif;
+  letter-spacing:-.03em;
+}
+
+.engine-example {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding-top:12px;
+}
+
+.engine-example .rayman-retold-image {
+  flex:0 0 auto;
+  width:92px;
   aspect-ratio:16/9;
   object-fit:cover;
 }
 
-.ubisoft-caption {
-  display:flex;
-  gap:14px;
-  align-items:center;
-  padding:8px 0 0;
+.engine-example figcaption {
+  display:grid;
+  gap:2px;
   color:var(--muted);
-  font-size:12px;
+  font-size:11px;
+  line-height:1.4;
 }
 
-.ubisoft-caption .snowdrop-logo {
-  width:52px;
-  margin:0;
+.engine-example strong {
+  color:var(--text);
+  font-size:12px;
+  font-weight:650;
 }
 
 .flagship-project {
