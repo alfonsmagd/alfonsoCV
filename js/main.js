@@ -166,6 +166,9 @@ async function initPortrait() {
             attribute vec3 a_position;
             attribute vec3 a_normal;
             attribute vec2 a_uv;
+            attribute vec4 a_jointIndices;
+            attribute vec4 a_jointWeights;
+            uniform mat4 u_bones[${avatarBones.length}];
             uniform vec2 u_rotation;
             uniform vec2 u_offset;
             uniform mat4 u_projection;
@@ -177,11 +180,16 @@ async function initPortrait() {
                 mat3 rx = mat3(1.,0.,0., 0.,cx,sx, 0.,-sx,cx);
                 mat3 ry = mat3(cy,0.,-sy, 0.,1.,0., sy,0.,cy);
                 mat3 rotation = rx * ry;
-                vec3 position = rotation * a_position;
+                mat4 skin =
+                    u_bones[int(a_jointIndices.x)] * a_jointWeights.x +
+                    u_bones[int(a_jointIndices.y)] * a_jointWeights.y +
+                    u_bones[int(a_jointIndices.z)] * a_jointWeights.z +
+                    u_bones[int(a_jointIndices.w)] * a_jointWeights.w;
+                vec3 position = rotation * (skin * vec4(a_position, 1.)).xyz;
                 position.y += u_offset.x;
                 position.z -= 3.65 + u_offset.y;
                 gl_Position = u_projection * vec4(position, 1.);
-                v_normal = rotation * a_normal;
+                v_normal = rotation * (skin * vec4(a_normal, 0.)).xyz;
                 v_uv = a_uv;
             }
         `);
@@ -232,8 +240,16 @@ async function initPortrait() {
         for (let i = 0; i < model.positions.length; i++) {
             model.positions[i] = (model.positions[i] - center[i % 3]) * 2.3 / size;
         }
+        const rig = createAvatarRig(model.positions);
         gl.useProgram(program);
-        for (const [name, data, size] of [['a_position', model.positions, 3], ['a_normal', model.normals, 3], ['a_uv', model.uvs, 2]]) {
+        const attributes = [
+            ['a_position', model.positions, 3],
+            ['a_normal', model.normals, 3],
+            ['a_uv', model.uvs, 2],
+            ['a_jointIndices', rig.joints, 4],
+            ['a_jointWeights', rig.weights, 4],
+        ];
+        for (const [name, data, size] of attributes) {
             const buffer = gl.createBuffer();
             buffers.push(buffer);
             gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -245,6 +261,10 @@ async function initPortrait() {
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.uniform1i(gl.getUniformLocation(program, 'u_texture'), 0);
+        const boneLocation = gl.getUniformLocation(program, 'u_bones[0]');
+        gl.uniformMatrix4fv(boneLocation, false, rig.bindPose);
+        let dancing = false;
+        const actionDurations = { dance: 5400, jump: 800, spin: 1000 };
         const rotationLocation = gl.getUniformLocation(program, 'u_rotation');
         const offsetLocation = gl.getUniformLocation(program, 'u_offset');
         const projectionLocation = gl.getUniformLocation(program, 'u_projection');
@@ -307,10 +327,16 @@ async function initPortrait() {
             ]));
             let lift = 0, pullback = 0, turn = 0, tilt = 0;
             if (action) {
-                const duration = action.type === 'jump' ? 800 : 1000;
+                const duration = actionDurations[action.type];
                 const progress = Math.max(0, Math.min(1, (now - action.start) / duration));
                 if (progress === 1) {
                     action = null;
+                } else if (action.type === 'dance') {
+                    const amplitude = avatarSmoothstep(0, .09, progress) * (1 - avatarSmoothstep(.84, 1, progress));
+                    lift = .07 * Math.pow(Math.sin(progress * Math.PI * 10), 2) * amplitude;
+                    pullback = .18 * amplitude;
+                    gl.uniformMatrix4fv(boneLocation, false, rig.dance(progress));
+                    dancing = true;
                 } else if (action.type === 'jump') {
                     // Brief anticipation, a parabolic jump, then a soft landing.
                     if (progress < .18) {
@@ -328,6 +354,10 @@ async function initPortrait() {
                     turn = 2 * Math.PI * eased;
                     pullback = .35 * Math.sin(Math.PI * progress);
                 }
+            }
+            if (dancing && action?.type !== 'dance') {
+                gl.uniformMatrix4fv(boneLocation, false, rig.bindPose);
+                dancing = false;
             }
             gl.uniform2f(rotationLocation, pitch + tilt, yaw + turn);
             gl.uniform2f(offsetLocation, lift, pullback);

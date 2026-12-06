@@ -7,7 +7,9 @@
 <meta property="og:title" content="Alfonso Mateos Aparicio — Render Programmer"><meta property="og:description" content="Rendering and world simulation work on Ubisoft’s proprietary Snowdrop engine, plus selected open-source C++ graphics projects."><meta property="og:type" content="website">
 <title>Alfonso Mateos Aparicio — Render Programmer</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="css/styles.css?v=rayman-feature">
-<script src="js/obj-loader.js" defer></script><script src="js/main.js?v=render-cv" defer></script>
+<script src="js/obj-loader.js" defer></script>
+<script src="js/avatar-rig.js?v=1" defer></script>
+<script src="js/main.js?v=avatar-dance" defer></script>
 </head>
 <body>
 <canvas id="cursor-particles" aria-hidden="true" hidden></canvas>
@@ -347,6 +349,7 @@
     </div>
     <figure id="webgl-test" class="avatar-viewer"><div class="viewer-top"><span>ME, IN 3D</span><span class="accent" aria-hidden="true">↔</span></div><canvas id="webglCanvas" tabindex="0" aria-label="Interactive 3D portrait of Alfonso. Drag horizontally or use the arrow keys to rotate." aria-describedby="avatar-hint">Interactive 3D portrait of Alfonso.</canvas><p id="avatar-status" class="avatar-status" role="status">Loading portrait…</p>
 <div id="avatar-actions" class="avatar-actions" hidden>
+  <button type="button" data-avatar-action="dance">Dance <span aria-hidden="true">♪</span></button>
   <button type="button" data-avatar-action="jump">Jump <span aria-hidden="true">↑</span></button>
   <button type="button" data-avatar-action="spin">Spin <span aria-hidden="true">↻</span></button>
 </div>
