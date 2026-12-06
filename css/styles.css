@@ -1416,52 +1416,53 @@ footer {
   margin:14px 0 0;
 }
 
+.rayman-credit {
+  margin:14px 0 16px;
+  padding-left:13px;
+  border-left:2px solid var(--accent);
+  color:var(--text);
+  font-size:16px;
+  line-height:1.6;
+}
+
 .snowdrop-feature {
-  display:grid;
-  justify-items:center;
-  padding:12px 16px 21px;
-  border:1px solid var(--line);
-  background:radial-gradient(ellipse at 50% 45%, #203235 0%, #111415 73%);
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:12px;
 }
 
 .snowdrop-feature .snowdrop-logo {
-  width:min(66%, 220px);
+  width:clamp(72px, 8vw, 116px);
   margin:0;
   filter:none;
   opacity:1;
 }
 
 .snowdrop-feature figcaption {
-  font:650 clamp(20px, 2.4vw, 29px)/1.2 'Manrope', Arial, sans-serif;
-  letter-spacing:-.03em;
+  color:var(--muted);
+  font:650 16px/1.3 'Manrope', Arial, sans-serif;
 }
 
 .engine-example {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding-top:12px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:var(--bg);
 }
 
 .engine-example .rayman-retold-image {
-  flex:0 0 auto;
-  width:92px;
+  width:100%;
   aspect-ratio:16/9;
   object-fit:cover;
+  border:0;
+  border-radius:0;
 }
 
 .engine-example figcaption {
-  display:grid;
-  gap:2px;
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.4;
-}
-
-.engine-example strong {
+  padding:12px 14px;
   color:var(--text);
-  font-size:12px;
-  font-weight:650;
+  font:650 clamp(19px, 2.1vw, 27px)/1.24 'Manrope', Arial, sans-serif;
+  letter-spacing:-.025em;
 }
 
 .flagship-project {
