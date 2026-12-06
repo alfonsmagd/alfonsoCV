@@ -435,22 +435,6 @@ h2 {
   touch-action:pan-y;
 }
 
-.avatar-stage {
-  position:relative;
-}
-
-.avatar-stage #avatar-particles {
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  pointer-events:none;
-}
-
-.avatar-stage #avatar-particles[hidden] {
-  display:none;
-}
-
 .avatar-viewer canvas:active {
   cursor:grabbing;
 }
@@ -1204,3 +1188,16 @@ footer {
 .rayman-retold-image:hover { filter:none; }
 @media(max-width:700px) { .current-role-logos { gap:16px; } .current-role-logos .snowdrop-logo { flex-basis:76px; width:76px; } .rayman-retold-image { width:min(100%,210px); } }
 @media(hover:none) { .rayman-retold-image { filter:none; } }
+
+#cursor-particles {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:9;
+}
+
+@media print {
+  #cursor-particles { display:none; }
+}

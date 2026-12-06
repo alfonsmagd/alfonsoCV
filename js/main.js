@@ -28,70 +28,94 @@ window.addEventListener('resize', updateNavigation);
 updateNavigation();
 document.getElementById('year').textContent = new Date().getFullYear();
 
-function createAvatarParticles(canvas, reducedMotion) {
-    const layer = document.getElementById('avatar-particles');
-    const context = layer?.getContext('2d');
+function initCursorParticles() {
+    const layer = document.getElementById('cursor-particles');
     const desktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     // iPadOS can report a Mac user agent and a fine pointer with a trackpad.
     const mobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (!context || mobileDevice) return () => {};
+    if (!layer || mobileDevice) return;
+    const context = layer.getContext('2d');
+    if (!context) return;
 
-    let targetX = .5, targetY = .5;
-    let centerX = .5, centerY = .5;
+    let frame = 0;
+    let active = false;
+    let opacity = 0;
+    let targetX = 0, targetY = 0;
+    let centerX = 0, centerY = 0;
     let previousTime = null;
-    const count = 16;
 
-    function resetTarget() {
-        targetX = targetY = .5;
+    function stop() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        active = false;
+        opacity = 0;
+        previousTime = null;
+        layer.hidden = true;
     }
 
-    canvas.addEventListener('pointermove', event => {
-        if (!desktopPointer.matches || reducedMotion.matches || event.pointerType !== 'mouse') return;
-        const bounds = canvas.getBoundingClientRect();
-        const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
-        const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
-        targetX = .5 + (x - .5) * .65;
-        targetY = .5 + (y - .5) * .65;
-    });
-    for (const event of ['pointerleave', 'pointercancel', 'lostpointercapture']) {
-        canvas.addEventListener(event, resetTarget);
-    }
-
-    return function drawParticles(now, width, height, ratio) {
-        const enabled = desktopPointer.matches && !reducedMotion.matches;
-        if (layer.hidden === enabled) layer.hidden = !enabled;
-        if (!enabled) {
-            resetTarget();
-            centerX = centerY = .5;
-            previousTime = null;
+    function draw(now) {
+        const elapsed = previousTime === null ? 16 : Math.min(50, now - previousTime);
+        previousTime = now;
+        const follow = 1 - Math.exp(-elapsed / 85);
+        centerX += (targetX - centerX) * follow;
+        centerY += (targetY - centerY) * follow;
+        opacity += ((active ? 1 : 0) - opacity) * follow;
+        if (!active && opacity < .02) {
+            stop();
             return;
         }
+
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+        const width = Math.round(layer.clientWidth * ratio);
+        const height = Math.round(layer.clientHeight * ratio);
         if (layer.width !== width || layer.height !== height) {
             layer.width = width;
             layer.height = height;
         }
-        const elapsed = previousTime === null ? 16 : Math.min(50, now - previousTime);
-        previousTime = now;
-        const follow = 1 - Math.exp(-elapsed / 115);
-        centerX += (targetX - centerX) * follow;
-        centerY += (targetY - centerY) * follow;
-
-        context.clearRect(0, 0, width, height);
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        context.clearRect(0, 0, width / ratio, height / ratio);
         context.fillStyle = '#b3e8e2';
+        const count = 18;
         for (let i = 0; i < count; i++) {
-            const angle = now * (.00055 + (i % 3) * .00012) + i * 2 * Math.PI / count;
+            const angle = now * (.0011 + (i % 3) * .00035) + i * 2 * Math.PI / count;
+            const radius = 23 + (i % 6) * 11;
             const depth = (Math.sin(angle) + 1) / 2;
-            const radius = .75 + (i % 4) * .09;
-            const x = centerX * width + Math.cos(angle) * width * .31 * radius;
-            const y = centerY * height + Math.sin(angle) * height * .32 * radius;
-            context.globalAlpha = .16 + depth * .46;
+            const x = centerX + Math.cos(angle) * radius - (targetX - centerX) * (i % 4) * .14;
+            const y = centerY + Math.sin(angle) * radius * .72 - (targetY - centerY) * (i % 4) * .14;
+            context.globalAlpha = opacity * (.36 + depth * .52);
             context.beginPath();
-            context.arc(x, y, ratio * (.75 + depth * 1.15), 0, 2 * Math.PI);
+            context.arc(x, y, 1 + depth * 1.6, 0, 2 * Math.PI);
             context.fill();
         }
-    };
+        frame = requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse') {
+            active = false;
+            return;
+        }
+        if (!desktopPointer.matches || reducedMotion.matches || document.hidden) return;
+        targetX = event.clientX;
+        targetY = event.clientY;
+        active = true;
+        if (frame) return;
+        centerX = targetX;
+        centerY = targetY;
+        layer.hidden = false;
+        frame = requestAnimationFrame(draw);
+    }, { passive: true });
+
+    document.documentElement.addEventListener('pointerleave', () => { active = false; });
+    window.addEventListener('blur', stop);
+    document.addEventListener('visibilitychange', stop);
+    desktopPointer.addEventListener('change', stop);
+    reducedMotion.addEventListener('change', stop);
 }
+
+initCursorParticles();
 
 async function initPortrait() {
     const canvas = document.getElementById('webglCanvas');
@@ -228,7 +252,6 @@ async function initPortrait() {
         const fillColorLocation = gl.getUniformLocation(program, 'u_fillColor');
         const lightIntensityLocation = gl.getUniformLocation(program, 'u_lightIntensity');
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        const drawParticles = createAvatarParticles(canvas, reducedMotion);
         const neutralLighting = [-.4, .7, 1, 1, 1, 1, .57, .79, .80, .65];
         let lightCurrent = [...neutralLighting];
         let lightFrom = [...neutralLighting], lightTarget = [...neutralLighting];
@@ -316,7 +339,6 @@ async function initPortrait() {
             gl.uniform1f(lightIntensityLocation, lightCurrent[9]);
             // OBJLoader expands every triangle: drawArrays avoids 16-bit index overflow.
             gl.drawArrays(gl.TRIANGLES, 0, model.vertexCount);
-            drawParticles(now, width, height, ratio);
             // Keep the lighting moving while the portrait is visible.
             if (!reducedMotion.matches) requestRender();
         }
